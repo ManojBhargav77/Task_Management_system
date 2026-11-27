@@ -141,6 +141,19 @@ Create a PostgreSQL database (free tier on Neon):
 2. Create a project and database
 3. Copy the connection string to `backend/.env` as `DATABASE_URL`
 
-## Author & Maintainer
+## Credits and My Changes
+
+This platform is based on the open-source **Taskara** project originally authored by **Babak Askary** ([babak-askary/Taskara](https://github.com/babak-askary/Taskara)).
+
+### My Contributions & Improvements (Naguru Sai Manoj Bhargav):
+1. **Transactional Recurring Task Spawning:** Wrapped the update of completing a recurring task and spawning the next instance inside a database transaction (BEGIN ... COMMIT / ROLLBACK), ensuring task completion cannot succeed without properly creating the subsequent scheduled instance.
+2. **Database Layer Extensions:** Extended taskModel.js (create and update functions) with database client injection to support transactional rollbacks.
+
+---
+
+## Maintainer & Contributors
+
+- **Naguru Sai Manoj Bhargav** (Contributor / Maintainer) — [GitHub (@ManojBhargav77)](https://github.com/ManojBhargav77)
+- **Original Project:** Babak Askary ([babak-askary/Taskara](https://github.com/babak-askary/Taskara))
 
 - **Naguru Sai Manoj Bhargav** — [GitHub (@ManojBhargav77)](https://github.com/ManojBhargav77)
