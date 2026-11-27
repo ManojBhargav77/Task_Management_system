@@ -1,3 +1,4 @@
+const pool = require('../config/db');
 const taskModel = require('../models/taskModel');
 const commentModel = require('../models/commentModel');
 const groupMemberModel = require('../models/groupMemberModel');
@@ -144,34 +145,51 @@ async function updateTask(req, res, next) {
       delete req.body.owner_id;
     }
 
-    const updated = await taskModel.update(taskId, req.body);
-    notificationService.notifyTaskUpdate(updated);
-
-    // If a recurring task just transitioned to "done", spawn the next instance
+    let updated;
     let spawned = null;
-    if (
+
+    const isRecurringCompletion = (
       before &&
       before.is_recurring &&
       isValidRule(before.recurrence_rule) &&
       before.status !== 'done' &&
       req.body.status === 'done'
-    ) {
-      const anchor = before.due_date ? new Date(before.due_date) : new Date();
-      const nextDate = nextDueDate(before.recurrence_rule, anchor);
-      if (nextDate) {
-        spawned = await taskModel.create(before.owner_id, {
-          title: before.title,
-          description: before.description,
-          priority: before.priority,
-          category_id: before.category_id,
-          is_recurring: true,
-          recurrence_rule: before.recurrence_rule,
-          estimated_time: before.estimated_time,
-          due_date: nextDate.toISOString(),
-        });
+    );
+
+    if (isRecurringCompletion) {
+      // Transactional recurring-task completion
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        updated = await taskModel.update(taskId, req.body, client);
+
+        const anchor = before.due_date ? new Date(before.due_date) : new Date();
+        const nextDate = nextDueDate(before.recurrence_rule, anchor);
+        if (nextDate) {
+          spawned = await taskModel.create(before.owner_id, {
+            title: before.title,
+            description: before.description,
+            priority: before.priority,
+            category_id: before.category_id,
+            group_id: before.group_id,
+            is_recurring: true,
+            recurrence_rule: before.recurrence_rule,
+            estimated_time: before.estimated_time,
+            due_date: nextDate.toISOString(),
+          }, client);
+        }
+        await client.query('COMMIT');
+      } catch (txErr) {
+        await client.query('ROLLBACK');
+        throw txErr;
+      } finally {
+        client.release();
       }
+    } else {
+      updated = await taskModel.update(taskId, req.body);
     }
 
+    notificationService.notifyTaskUpdate(updated);
     res.json(spawned ? { ...updated, spawned } : updated);
   } catch (err) {
     next(err);

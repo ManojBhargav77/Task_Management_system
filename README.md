@@ -30,8 +30,8 @@ Taskara/
 
 ### 1. Clone the repo
 ```bash
-git clone https://github.com/babak-askary/Taskara.git
-cd Taskara
+git clone https://github.com/ManojBhargav77/Task_Management_system.git
+cd Task_Management_system
 ```
 
 ### 2. Install dependencies
@@ -141,8 +141,6 @@ Create a PostgreSQL database (free tier on Neon):
 2. Create a project and database
 3. Copy the connection string to `backend/.env` as `DATABASE_URL`
 
-## Team
+## Author & Maintainer
 
-- **Manager**: Babak (reviews and merges PRs)
-- **Backend**: 2 developers
-- **Frontend**: 2 developers
+- **Naguru Sai Manoj Bhargav** — [GitHub (@ManojBhargav77)](https://github.com/ManojBhargav77)

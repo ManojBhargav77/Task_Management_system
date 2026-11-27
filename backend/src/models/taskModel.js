@@ -31,7 +31,7 @@ const SELECT_WITH_META = `
 `;
 
 // Create a task. `fields` is an object with snake_case keys matching DB columns.
-async function create(ownerId, fields) {
+async function create(ownerId, fields, dbClient = pool) {
   const cols = ['owner_id'];
   const placeholders = ['$1'];
   const values = [ownerId];
@@ -44,7 +44,7 @@ async function create(ownerId, fields) {
     }
   }
 
-  const { rows } = await pool.query(
+  const { rows } = await dbClient.query(
     `INSERT INTO tasks (${cols.join(', ')}) VALUES (${placeholders.join(', ')}) RETURNING *`,
     values
   );
@@ -173,13 +173,13 @@ async function search({ query, userId, status, priority, categoryId, limit = 50,
   return rows;
 }
 
-async function update(id, fields) {
+async function update(id, fields, dbClient = pool) {
   const q = buildUpdate('tasks', id, fields, UPDATABLE);
   if (!q) {
-    const { rows } = await pool.query('SELECT * FROM tasks WHERE id = $1', [id]);
+    const { rows } = await dbClient.query('SELECT * FROM tasks WHERE id = $1', [id]);
     return rows[0];
   }
-  const { rows } = await pool.query(q.text, q.values);
+  const { rows } = await dbClient.query(q.text, q.values);
   return rows[0];
 }
 
